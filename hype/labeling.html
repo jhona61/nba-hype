@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetado NBA Hype</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #e2e1dc;
+    --mark: #fff1a8; --pos: #1f7a4d; --neg: #b3362b; --oth: #4a5a75; --uns: #8a7a3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --card: #1f1f1d; --ink: #ecebe6; --muted: #9b9a93; --line: #34342f;
+            --mark: #5c5216; --pos: #4fbf86; --neg: #ef7468; --oth: #93a6c8; --uns: #d1bd6a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin: 12px 0 20px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--ink); width: 0; transition: width .2s; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .meta b { color: var(--ink); }
+  .text { font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4em; }
+  mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .current { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 1.5em; }
+  .prop { margin-top: 16px; padding: 12px 14px; border-radius: 8px; border: 1px dashed var(--line);
+          display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .prop b { font-size: 17px; }
+  .prop small { color: var(--muted); }
+  .confirm { text-align: center; font-weight: 600; padding: 10px 16px; }
+  .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+  button { font: inherit; padding: 14px 12px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--card); color: var(--ink); cursor: pointer; text-align: left; }
+  button:hover { border-color: var(--ink); }
+  button kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px;
+               padding: 1px 5px; margin-right: 6px; color: var(--muted); }
+  button .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  button.sel { border-width: 2px; border-color: var(--ink); }
+  .nav { display: flex; justify-content: space-between; margin-top: 12px; gap: 10px; }
+  .nav button { text-align: center; flex: 1; padding: 10px; }
+  details { margin-top: 24px; color: var(--muted); font-size: 14px; }
+  details li { margin: 4px 0; }
+  .done { text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>¿La etiqueta propuesta es correcta?</h1>
+    <span class="count" id="count">…</span>
+  </header>
+  <div class="bar"><div id="bar"></div></div>
+
+  <div class="card" id="card">
+    <div class="meta"><span>Jugador: <b id="player"></b></span><span>Semana del <span id="week"></span></span><span>#<span id="pid"></span></span></div>
+    <div class="text" id="text"></div>
+    <div class="prop"><span>Propuesta: <b id="prop"></b> <small id="propconf"></small></span><button class="confirm" id="confirm"><kbd>Enter</kbd>Confirmar</button></div>
+    <div class="current" id="current"></div>
+    <div class="btns">
+      <button data-l="positive"><kbd>1</kbd><span class="dot" style="background:var(--pos)"></span>Opinión positiva</button>
+      <button data-l="negative"><kbd>2</kbd><span class="dot" style="background:var(--neg)"></span>Opinión negativa</button>
+      <button data-l="other"><kbd>3</kbd><span class="dot" style="background:var(--oth)"></span>No opina de su juego</button>
+      <button data-l="unsure"><kbd>4</kbd><span class="dot" style="background:var(--uns)"></span>No sé / ambiguo</button>
+    </div>
+    <div class="nav">
+      <button id="prev">← Anterior <kbd>Z</kbd></button>
+      <button id="next">Siguiente sin etiquetar <kbd>X</kbd></button>
+    </div>
+  </div>
+
+  <details open>
+    <summary>Criterio (siempre respecto al jugador resaltado)</summary>
+    <ul>
+      <li><b>Positiva:</b> elogia su juego o rendimiento, aunque sea con jerga: “cheat code”, “filthy”, “he's cooking”, “MVP”.</li>
+      <li><b>Negativa:</b> critica su juego: “overrated”, “bricked again”, “can't guard anyone”, “washed”.</li>
+      <li><b>No opina de su juego:</b> noticias, lesiones, traspasos, contratos, stats sin juicio, apuestas, otra persona con el mismo nombre, o opiniones sobre algo que no es su juego (su ropa, su personalidad).</li>
+      <li>Si la propuesta está bien, <b>Enter</b>. Si no, elige la correcta con <b>1-4</b>.</li>
+      <li><b>No sé:</b> sarcasmo indescifrable, mezcla equilibrada, o falta contexto. Se excluye de la evaluación.</li>
+    </ul>
+  </details>
+</main>
+<script>
+const NAMES = { positive: "Opinión positiva", negative: "Opinión negativa", other: "No opina de su juego", unsure: "No sé / ambiguo" };
+const KEYS = { "1": "positive", "2": "negative", "3": "other", "4": "unsure" };
+let items = [], i = 0;
+
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function highlight(text, player) {
+  const parts = player.split(" ").filter(p => p.length > 2);
+  const terms = [player, ...parts].map(t => reEsc(esc(t)));
+  return esc(text).replace(new RegExp("(" + terms.join("|") + ")", "gi"), "<mark>$1</mark>");
+}
+
+function render() {
+  const done = items.filter(x => x.label).length;
+  document.getElementById("count").textContent = `${done} / ${items.length}`;
+  document.getElementById("bar").style.width = `${100 * done / items.length}%`;
+  const it = items[i];
+  document.getElementById("player").textContent = it.player;
+  document.getElementById("week").textContent = it.week;
+  document.getElementById("pid").textContent = it.id;
+  document.getElementById("text").innerHTML = highlight(it.text, it.player);
+  document.getElementById("current").textContent = it.label ? `Etiqueta actual: ${NAMES[it.label]}` : "";
+  document.getElementById("prop").textContent = NAMES[it.proposed];
+  document.getElementById("prop").style.color = `var(--${{positive:"pos",negative:"neg",other:"oth"}[it.proposed]})`;
+  document.getElementById("propconf").textContent = it.confident ? `(${Math.round(it.conf * 100)}% de confianza)` : "(incierta: los votos no coinciden)";
+  document.querySelectorAll(".btns button").forEach(b => b.classList.toggle("sel", b.dataset.l === it.label));
+}
+
+function nextUnlabeled(from) {
+  for (let k = 1; k <= items.length; k++) {
+    const j = (from + k) % items.length;
+    if (!items[j].label) return j;
+  }
+  return -1;
+}
+
+function setLabel(label) {
+  // Avanza al instante; el guardado va por detrás y se revierte si falla.
+  const it = items[i], antes = it.label;
+  it.label = label;
+  fetch("/api/label", { method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ id: it.id, label }) })
+    .then(r => { if (!r.ok) throw new Error(r.status); })
+    .catch(() => { it.label = antes; render(); alert(`No se guardó el #${it.id}. ¿Sigue corriendo la app?`); });
+  const j = nextUnlabeled(i);
+  if (j === -1) { render(); finished(); return; }
+  i = j; render();
+}
+
+function finished() {
+  document.getElementById("current").innerHTML = "<b>¡Listo! Todos etiquetados.</b> Puedes revisar con ← o cerrar la pestaña.";
+}
+
+document.querySelectorAll(".btns button").forEach(b => b.onclick = () => setLabel(b.dataset.l));
+document.getElementById("confirm").onclick = () => setLabel(items[i].proposed);
+document.getElementById("prev").onclick = () => { i = (i - 1 + items.length) % items.length; render(); };
+document.getElementById("next").onclick = () => { const j = nextUnlabeled(i); if (j !== -1) { i = j; render(); } };
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter") { e.preventDefault(); setLabel(items[i].proposed); }
+  else if (KEYS[e.key]) setLabel(KEYS[e.key]);
+  else if (e.key.toLowerCase() === "z" || e.key === "ArrowLeft") document.getElementById("prev").click();
+  else if (e.key.toLowerCase() === "x" || e.key === "ArrowRight") document.getElementById("next").click();
+});
+
+fetch("/api/items").then(r => r.json()).then(d => {
+  items = d;
+  const j = items.findIndex(x => !x.label);
+  i = j === -1 ? 0 : j;
+  render();
+  if (j === -1) finished();
+});
+</script>
+</body>
+</html>

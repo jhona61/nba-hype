@@ -1,0 +1,216 @@
+{
+  "n_revisados": 78,
+  "n_no_se": 2,
+  "distribucion_humana": {
+    "positive": 36,
+    "negative": 28,
+    "other": 14
+  },
+  "modelos": {
+    "label_model": {
+      "acc": 0.872,
+      "f1_macro": 0.86,
+      "acc_pond": 0.764,
+      "f1_macro_pond": 0.769,
+      "acc_pond_ic95": [
+        0.633,
+        0.895
+      ],
+      "f1_macro_pond_ic95": [
+        0.654,
+        0.885
+      ],
+      "f1_por_clase": {
+        "negative": 0.963,
+        "other": 0.757,
+        "positive": 0.862
+      }
+    },
+    "zero_shot": {
+      "acc": 0.679,
+      "f1_macro": 0.682,
+      "acc_pond": 0.59,
+      "f1_macro_pond": 0.529,
+      "acc_pond_ic95": [
+        0.452,
+        0.721
+      ],
+      "f1_macro_pond_ic95": [
+        0.429,
+        0.647
+      ],
+      "f1_por_clase": {
+        "negative": 0.809,
+        "other": 0.549,
+        "positive": 0.69
+      }
+    },
+    "cardiff_generico": {
+      "acc": 0.782,
+      "f1_macro": 0.773,
+      "acc_pond": 0.737,
+      "f1_macro_pond": 0.739,
+      "acc_pond_ic95": [
+        0.602,
+        0.866
+      ],
+      "f1_macro_pond_ic95": [
+        0.622,
+        0.854
+      ],
+      "f1_por_clase": {
+        "negative": 0.857,
+        "other": 0.622,
+        "positive": 0.839
+      }
+    },
+    "roberta_ajustado": {
+      "acc": 0.859,
+      "f1_macro": 0.847,
+      "acc_pond": 0.77,
+      "f1_macro_pond": 0.765,
+      "acc_pond_ic95": [
+        0.638,
+        0.896
+      ],
+      "f1_macro_pond_ic95": [
+        0.65,
+        0.885
+      ],
+      "f1_por_clase": {
+        "negative": 0.929,
+        "other": 0.757,
+        "positive": 0.857
+      }
+    }
+  },
+  "confusion": {
+    "label_model": [
+      [
+        26,
+        1,
+        1
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        0,
+        8,
+        28
+      ]
+    ],
+    "zero_shot": [
+      [
+        19,
+        7,
+        2
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        0,
+        16,
+        20
+      ]
+    ],
+    "cardiff_generico": [
+      [
+        21,
+        7,
+        0
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        0,
+        10,
+        26
+      ]
+    ],
+    "roberta_ajustado": [
+      [
+        26,
+        2,
+        0
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        2,
+        7,
+        27
+      ]
+    ]
+  },
+  "ajustado_menos_generico": {
+    "acc_pond": 0.033,
+    "acc_pond_ic95": [
+      0.008,
+      0.065
+    ],
+    "p_mejora_acc": 0.997,
+    "f1_macro_pond": 0.026,
+    "f1_macro_pond_ic95": [
+      -0.011,
+      0.069
+    ],
+    "p_mejora_f1": 0.9,
+    "aciertos_solo_ajustado": 7,
+    "aciertos_solo_generico": 1
+  },
+  "etiquetado_debil": {
+    "acuerdo_en_confiables": 0.898,
+    "acuerdo_en_confiables_pond": 0.756,
+    "n_confiables_revisados": 59,
+    "acuerdo_en_inciertos": 0.789,
+    "cobertura_pool": 0.747,
+    "acuerdo_por_estrato": {
+      "negative": 1.0,
+      "other": 0.7,
+      "positive": 1.0,
+      "uncertain": 0.789
+    }
+  },
+  "lfs": {
+    "lexico_pos": {
+      "votos": 2,
+      "precision": 0.5
+    },
+    "lexico_neg": {
+      "votos": 3,
+      "precision": 1.0
+    },
+    "noticia": {
+      "votos": 7,
+      "precision": 0.286
+    },
+    "fantasy": {
+      "votos": 5,
+      "precision": 0.6
+    },
+    "marcador": {
+      "votos": 6,
+      "precision": 0.333
+    },
+    "zero_shot": {
+      "votos": 77,
+      "precision": 0.688
+    },
+    "cardiff": {
+      "votos": 75,
+      "precision": 0.813
+    }
+  }
+}
